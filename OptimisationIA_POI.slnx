@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="OptimisationIA_POI.vcxproj" />
+  <Project Path="OptimisationIA_POI.vcxproj" Id="dd4f12d3-8021-42bf-8676-fb309e3aa46b" />
 </Solution>
