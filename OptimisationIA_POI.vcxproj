@@ -172,13 +172,13 @@
     <None Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Resultats.xlsx" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Instance.hpp" />
-    <ClInclude Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Solution.hpp" />
+    <ClCompile Include="Instance.cpp" />
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="Solution.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Instance.cpp" />
-    <ClCompile Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\main.cpp" />
-    <ClCompile Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Solution.cpp" />
+    <ClInclude Include="Instance.hpp" />
+    <ClInclude Include="Solution.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

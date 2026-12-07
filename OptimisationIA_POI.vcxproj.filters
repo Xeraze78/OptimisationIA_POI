@@ -107,22 +107,22 @@
     <None Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Resultats.xlsx" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Instance.hpp">
-      <Filter>Fichiers d%27en-tête</Filter>
-    </ClInclude>
-    <ClInclude Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Solution.hpp">
-      <Filter>Fichiers d%27en-tête</Filter>
-    </ClInclude>
+    <ClCompile Include="main.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Instance.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Solution.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Instance.cpp">
-      <Filter>Fichiers sources</Filter>
-    </ClCompile>
-    <ClCompile Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\main.cpp">
-      <Filter>Fichiers sources</Filter>
-    </ClCompile>
-    <ClCompile Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Solution.cpp">
-      <Filter>Fichiers sources</Filter>
-    </ClCompile>
+    <ClInclude Include="Instance.hpp">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+    <ClInclude Include="Solution.hpp">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
