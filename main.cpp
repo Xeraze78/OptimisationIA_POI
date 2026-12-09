@@ -82,10 +82,9 @@ int Resolution(Instance * instance)
 {
     int i_val_Retour_Fct_obj=0;
     Solution * uneSolution = new Solution();
-    vector<int> v_i_tmp ;
 
-/*INITIALISATION D'UN SOLUTION EN DUR POUR L'INSTANCE 1*/
-    v_i_tmp.clear();
+/*INITIALISATION D'UN SOLUTION EN DUR POUR L'INSTANCE 1 */
+/*    v_i_tmp.clear();
     uneSolution->v_Id_Hotel_Intermedaire.push_back(2);
     uneSolution->v_Date_Depart.push_back(0.0);
     uneSolution->v_Date_Depart.push_back(0.0);
@@ -95,6 +94,92 @@ int Resolution(Instance * instance)
     uneSolution->v_v_Sequence_Id_Par_Jour.push_back(v_i_tmp);
     uneSolution->i_valeur_fonction_objectif=816;
 /* */
+    for (int j = 0; j < instance->get_Nombre_Jour(); j++) {
+        uneSolution->v_Date_Depart.push_back(0.0);
+        vector<int> seq_jour;
+        bool b_Retour_Hotel = true;
+        float f_Heure_Passee = 0.0;
+
+
+        while (b_Retour_Hotel == true) {
+            int i_Meilleur_POI = -1 ;            
+            float f_Meilleure_fermeture = 10000.0 ;
+            int i_Meilleur_Score = -1 ;
+            float f_Meilleur_Cout_Temps = 10000.0 ;
+            float f_Heure_Depart = 0;
+            float f_Duree;
+
+            for (int i = 0; i < instance->get_Nombre_POI(); i++) {
+                if (std::find(seq_jour.begin(), seq_jour.end(), i) != seq_jour.end() || (std::find(uneSolution->v_v_Sequence_Id_Par_Jour.begin(), uneSolution->v_v_Sequence_Id_Par_Jour.end(), i) != uneSolution->v_v_Sequence_Id_Par_Jour.end())) {
+                    continue;
+                }
+                if (uneSolution->v_v_Sequence_Id_Par_Jour.empty()) {
+                    f_Duree = instance->get_distance_Hotel_POI(instance->get_Id_Hotel_depart(), i);
+                }else if (seq_jour.empty()) {
+                    f_Duree = instance->get_distance_Hotel_POI(uneSolution->v_Id_Hotel_Intermedaire.back(), i);
+                } else {
+                    f_Duree = instance->get_distance_POI_POI(seq_jour.back(),i);
+                }
+                float f_Heure_Arrivee = f_Heure_Passee + f_Duree;
+                if (f_Heure_Arrivee > instance->get_POI_Heure_fermeture(i)) {
+                    continue;
+                }
+                float f_Attente = std::max(0.0f,instance->get_POI_Heure_ouverture(i)-f_Heure_Arrivee);
+                f_Heure_Depart = f_Heure_Arrivee + f_Attente;
+                bool b_Retour_Hotel_possible = false;
+                for (int h = 0; h < instance->get_Nombre_Hotel();h++) {
+                    if (instance->get_distance_Hotel_POI(h, i) <= instance->get_POI_Duree_Max_Voyage(j)-f_Heure_Passee) {
+                        b_Retour_Hotel_possible = true;
+                    }
+                }
+                if (b_Retour_Hotel_possible == false) {
+                    continue;
+                }
+                float f_Cout_Temps = f_Duree + f_Attente;
+                bool b_Est_Meilleur = false;
+                if (f_Cout_Temps < f_Meilleur_Cout_Temps) {
+                    b_Est_Meilleur = true;
+                } else if (f_Cout_Temps - f_Meilleur_Cout_Temps == 0.0) {
+                    if (instance->get_POI_Score(i)>i_Meilleur_Score){
+                        b_Est_Meilleur = true;
+                    }
+                    else if (instance->get_POI_Score(i) == i_Meilleur_Score){
+                        if (instance->get_POI_Heure_fermeture(i) < f_Meilleure_fermeture) {
+                            b_Est_Meilleur = true;
+                        }
+                    }
+                }
+                if (b_Est_Meilleur == true) {
+                    i_Meilleur_POI = i;
+                    f_Meilleure_fermeture = instance->get_POI_Heure_fermeture(i);
+                    i_Meilleur_Score = instance->get_POI_Score(i);
+                    f_Meilleur_Cout_Temps = f_Cout_Temps;
+
+                }
+            }
+            if (i_Meilleur_POI == -1) {
+                b_Retour_Hotel = false;
+            }
+            else {
+                seq_jour.push_back(i_Meilleur_POI);
+                f_Heure_Passee = f_Heure_Passee + f_Meilleur_Cout_Temps;
+            }
+            
+        }
+
+        if (j<instance->get_Nombre_Jour()-1){
+            for (int h = 0; h < instance->get_Nombre_Hotel();h++) {
+                if (instance->get_distance_Hotel_POI(h, seq_jour.back()) <= instance->get_POI_Duree_Max_Voyage(j) - f_Heure_Passee) {
+                    seq_jour.push_back(h);
+                    uneSolution->v_Id_Hotel_Intermedaire.push_back(h);
+                }
+            }
+        }
+
+
+        uneSolution->v_v_Sequence_Id_Par_Jour.push_back(seq_jour);
+    }
+
     
     uneSolution->Verification_Solution(instance);
     

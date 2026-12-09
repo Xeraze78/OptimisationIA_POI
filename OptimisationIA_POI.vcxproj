@@ -139,36 +139,6 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\data.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst1.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst10.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst11.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst12.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst13.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst14.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst15.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst16.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst17.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst18.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst19.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst2.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst20.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst21.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst22.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst23.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst24.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst25.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst26.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst27.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst3.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst4.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst5.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst6.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst7.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst8.txt" />
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst9.txt" />
-  </ItemGroup>
-  <ItemGroup>
     <None Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Resultats.xlsx" />
   </ItemGroup>
   <ItemGroup>
@@ -179,6 +149,37 @@
   <ItemGroup>
     <ClInclude Include="Instance.hpp" />
     <ClInclude Include="Solution.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="Data\data.txt" />
+    <Text Include="Data\Inst1.txt" />
+    <Text Include="Data\Inst10.txt" />
+    <Text Include="Data\Inst11.txt" />
+    <Text Include="Data\Inst12.txt" />
+    <Text Include="Data\Inst13.txt" />
+    <Text Include="Data\Inst14.txt" />
+    <Text Include="Data\Inst15.txt" />
+    <Text Include="Data\Inst16.txt" />
+    <Text Include="Data\Inst17.txt" />
+    <Text Include="Data\Inst18.txt" />
+    <Text Include="Data\Inst19.txt" />
+    <Text Include="Data\Inst2.txt" />
+    <Text Include="Data\Inst20.txt" />
+    <Text Include="Data\Inst21.txt" />
+    <Text Include="Data\Inst22.txt" />
+    <Text Include="Data\Inst23.txt" />
+    <Text Include="Data\Inst24.txt" />
+    <Text Include="Data\Inst25.txt" />
+    <Text Include="Data\Inst26.txt" />
+    <Text Include="Data\Inst27.txt" />
+    <Text Include="Data\Inst3.txt" />
+    <Text Include="Data\Inst4.txt" />
+    <Text Include="Data\Inst5.txt" />
+    <Text Include="Data\Inst6.txt" />
+    <Text Include="Data\Inst7.txt" />
+    <Text Include="Data\Inst8.txt" />
+    <Text Include="Data\Inst9.txt" />
+    <Text Include="Data\sortie.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

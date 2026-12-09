@@ -1,84 +1,73 @@
  Fichier données	 Tps de résolution 	 Best solution
-Data/Inst1.txt	0.0010667	816
-Data/Inst2.txt	0.0328326	816
-Data/Inst3.txt	0.0231088	816
-Data/Inst4.txt	0.0302873	816
-Data/Inst5.txt	0.0146596	816
-Data/Inst6.txt	0.0326346	816
-Data/Inst7.txt	0.0524303	816
-Data/Inst8.txt	0.0396509	816
-Data/Inst9.txt	0.0294422	816
-Data/Inst10.txt	0.0220721	816
-Data/Inst11.txt	0.0154082	816
-Data/Inst12.txt	0.0155256	816
-Data/Inst13.txt	0.0252625	816
-Data/Inst14.txt	0.0864235	816
-Data/Inst15.txt	0.0300722	816
-Data/Inst16.txt	0.0215089	816
-Data/Inst17.txt	0.0196825	816
-Data/Inst18.txt	0.0202312	816
-Data/Inst19.txt	0.0710344	816
-Data/Inst20.txt	0.046954	816
-Data/Inst21.txt	0.0344405	816
-Data/Inst22.txt	0.0320232	816
-Data/Inst23.txt	0.0176903	816
-Data/Inst24.txt	0.0172191	816
-Data/Inst25.txt	0.0150122	816
-Data/Inst26.txt	0.0162637	816
-Data/Inst27.txt	0.0223898	816
  Fichier données	 Tps de résolution 	 Best solution
-Data/Inst1.txt	0.0002446	816
-Data/Inst2.txt	0.0040386	816
-Data/Inst3.txt	0.0042232	816
-Data/Inst4.txt	0.0062505	816
-Data/Inst5.txt	0.003514	816
-Data/Inst6.txt	0.0080087	816
-Data/Inst7.txt	0.0067778	816
-Data/Inst8.txt	0.0055021	816
-Data/Inst9.txt	0.0065796	816
-Data/Inst10.txt	0.0098863	816
-Data/Inst11.txt	0.0073192	816
-Data/Inst12.txt	0.0082732	816
-Data/Inst13.txt	0.0077082	816
-Data/Inst14.txt	0.0080301	816
-Data/Inst15.txt	0.009391	816
-Data/Inst16.txt	0.008199	816
-Data/Inst17.txt	0.0085059	816
-Data/Inst18.txt	0.0109859	816
-Data/Inst19.txt	0.0100289	816
-Data/Inst20.txt	0.010836	816
-Data/Inst21.txt	0.0103297	816
-Data/Inst22.txt	0.0115083	816
-Data/Inst23.txt	0.009135	816
-Data/Inst24.txt	0.008318	816
-Data/Inst25.txt	0.010139	816
-Data/Inst26.txt	0.0097807	816
-Data/Inst27.txt	0.0097807	816
+Data/64             1             2 	0.0004713	0
+Data/45	0.0002318	0
+Data/23.2133       21.2169       	0.0002229	0
  Fichier données	 Tps de résolution 	 Best solution
-Data/Inst1.txt	0.0001628	816
-Data/Inst2.txt	0.0044446	816
-Data/Inst3.txt	0.0048619	816
-Data/Inst4.txt	0.0129302	816
-Data/Inst5.txt	0.0059773	816
-Data/Inst6.txt	0.0072918	816
-Data/Inst7.txt	0.0066393	816
-Data/Inst8.txt	0.0058271	816
-Data/Inst9.txt	0.0043934	816
-Data/Inst10.txt	0.0077801	816
-Data/Inst11.txt	0.0056574	816
-Data/Inst12.txt	0.0071753	816
-Data/Inst13.txt	0.0079378	816
-Data/Inst14.txt	0.0097714	816
-Data/Inst15.txt	0.0106178	816
-Data/Inst16.txt	0.0096919	816
-Data/Inst17.txt	0.0081798	816
-Data/Inst18.txt	0.0103504	816
-Data/Inst19.txt	0.0111121	816
-Data/Inst20.txt	0.0090766	816
-Data/Inst21.txt	0.0085279	816
-Data/Inst22.txt	0.0097502	816
-Data/Inst23.txt	0.0112437	816
-Data/Inst24.txt	0.0146026	816
-Data/Inst25.txt	0.0109634	816
-Data/Inst26.txt	0.0098996	816
-Data/Inst27.txt	0.0089696	816
+Data/64             1             2 	0.0012562	0
+Data/45	0.0007959	0
+Data/23.2133       21.2169       	0.0005382	0
+ Fichier données	 Tps de résolution 	 Best solution
+Data/64             1             2 	0.0025559	0
+Data/45	0.0005084	0
+Data/23.2133       21.2169       	0.0005566	0
+ Fichier données	 Tps de résolution 	 Best solution
+ Fichier données	 Tps de résolution 	 Best solution
+ Fichier données	 Tps de résolution 	 Best solution
+ Fichier données	 Tps de résolution 	 Best solution
+ Fichier données	 Tps de résolution 	 Best solution
+Data/Inst1.txt	0.0036858	0
+Data/Inst2.txt	0.0014738	0
+Data/Inst3.txt	0.0009282	0
+Data/Inst4.txt	0.0014688	0
+Data/Inst5.txt	0.0009565	0
+Data/Inst6.txt	0.0008112	0
+Data/Inst7.txt	0.0015877	0
+Data/Inst8.txt	0.0014664	0
+Data/Inst9.txt	0.0010205	0
+Data/Inst10.txt	0.0009319	0
+Data/Inst11.txt	0.0013327	0
+Data/Inst12.txt	0.0015939	0
+Data/Inst13.txt	0.0021078	0
+Data/Inst14.txt	0.0014417	0
+Data/Inst15.txt	0.001275	0
+Data/Inst16.txt	0.0024371	0
+Data/Inst17.txt	0.0018057	0
+Data/Inst18.txt	0.0016576	0
+Data/Inst19.txt	0.001747	0
+Data/Inst20.txt	0.0014405	0
+Data/Inst21.txt	0.0015433	0
+Data/Inst22.txt	0.001495	0
+Data/Inst23.txt	0.0022365	0
+Data/Inst24.txt	0.0019529	0
+Data/Inst25.txt	0.0017911	0
+Data/Inst26.txt	0.0014179	0
+Data/Inst27.txt	0.0018644	0
+ Fichier données	 Tps de résolution 	 Best solution
+Data/Inst1.txt	0.0031258	0
+Data/Inst2.txt	0.008873	0
+Data/Inst3.txt	0.005374	0
+Data/Inst4.txt	0.0015012	0
+Data/Inst5.txt	0.001893	0
+Data/Inst6.txt	0.0013031	0
+Data/Inst7.txt	0.0023417	0
+Data/Inst8.txt	0.000801	0
+Data/Inst9.txt	0.0013069	0
+Data/Inst10.txt	0.0011104	0
+Data/Inst11.txt	0.0028875	0
+Data/Inst12.txt	0.0022518	0
+Data/Inst13.txt	0.006941	0
+Data/Inst14.txt	0.0450406	0
+Data/Inst15.txt	0.0271732	0
+Data/Inst16.txt	0.0065188	0
+Data/Inst17.txt	0.0279661	0
+Data/Inst18.txt	0.0236614	0
+Data/Inst19.txt	0.0063804	0
+Data/Inst20.txt	0.015886	0
+Data/Inst21.txt	0.0064436	0
+Data/Inst22.txt	0.0072593	0
+Data/Inst23.txt	0.0042417	0
+Data/Inst24.txt	0.0024167	0
+Data/Inst25.txt	0.003076	0
+Data/Inst26.txt	0.002199	0
+Data/Inst27.txt	0.0030035	0

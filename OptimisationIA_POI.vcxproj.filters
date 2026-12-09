@@ -18,92 +18,6 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\data.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst1.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst2.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst3.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst4.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst5.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst6.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst7.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst8.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst9.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst10.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst11.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst12.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst13.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst14.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst15.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst16.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst17.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst18.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst19.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst20.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst21.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst22.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst23.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst24.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst25.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst26.txt">
-      <Filter>Data</Filter>
-    </Text>
-    <Text Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Data\Inst27.txt">
-      <Filter>Data</Filter>
-    </Text>
-  </ItemGroup>
-  <ItemGroup>
     <None Include="..\TPdiscret\Code Opti Tournees Touristiques + Donnees\Resultats.xlsx" />
   </ItemGroup>
   <ItemGroup>
@@ -124,5 +38,94 @@
     <ClInclude Include="Solution.hpp">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="Data\data.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst1.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst2.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst3.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst4.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst5.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst6.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst7.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst8.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst9.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst10.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst11.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst12.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst13.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst14.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst15.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst16.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst17.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst18.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst19.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst20.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst21.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst22.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst23.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst24.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst25.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst26.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\Inst27.txt">
+      <Filter>Data</Filter>
+    </Text>
+    <Text Include="Data\sortie.txt">
+      <Filter>Data</Filter>
+    </Text>
   </ItemGroup>
 </Project>
