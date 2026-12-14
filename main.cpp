@@ -6,6 +6,8 @@
 #include <fstream>
 #include <chrono>
 #include <algorithm>
+#include <cstdlib> 
+#include <ctime>
 #include "Instance.hpp"
 #include "Solution.hpp"
 
@@ -15,6 +17,8 @@ int Resolution(Instance* instance);
 vector<vector<bool>> calculerHotelsDormables(Instance* instance);
 int choisirMeilleurPOI(Instance* instance, int jour, int i_Hotel_Depart, const vector<int>& seq_jour, const Solution* uneSolution, const vector<vector<bool>>& dormable, float& f_Heure_Passee);
 int choisirHotelFinJournee(Instance* instance, int jour, int i_Hotel_Depart, const vector<int>& seq_jour, const Solution* uneSolution, const vector<vector<bool>>& dormable, float f_Heure_Passee);
+vector<int> genererChaineHotelsAleatoire(Instance* instance, const vector<vector<bool>>& dormable);
+Solution* construireAvecChaine(Instance* instance, const vector<int>& chaineHotels);
 
 
 int main(int argc, const char* argv[])
@@ -239,6 +243,150 @@ int choisirHotelFinJournee(Instance* instance, int jour, int i_Hotel_Depart, con
     return i_Meilleur_Hotel;
 }
 
+// Parcours d'hotels aléatoire
+vector<int> genererChaineHotelsAleatoire(Instance* instance, const vector<vector<bool>>& dormable) {
+    int i_Nb_Jour = instance->get_Nombre_Jour();
+    int i_Nb_Hotel = instance->get_Nombre_Hotel();
+    int i_Hotel_Courant = instance->get_Id_Hotel_depart();
+    int i_Hotel_Arr = instance->get_Id_Hotel_Arrivee();
+
+    vector<int> chaine;
+    if (i_Nb_Jour <= 1) return chaine;
+
+    for (int j = 0; j < i_Nb_Jour - 1; j++) {
+        float f_Budget = instance->get_POI_Duree_Max_Voyage(j);
+        vector<pair<float, int>> candidats; 
+
+        for (int h = 0; h < i_Nb_Hotel; h++) {
+            float f_Distance_Etape = instance->get_distance_Hotel_Hotel(i_Hotel_Courant, h);
+            if (dormable[j][h] == true && f_Distance_Etape <= f_Budget) {
+                float f_Distance_Fin = instance->get_distance_Hotel_Hotel(h, i_Hotel_Arr);
+                candidats.push_back({ f_Distance_Etape + 0.5 * f_Distance_Fin, h });
+            }
+        }
+
+        sort(candidats.begin(), candidats.end());
+        int i_limite = min((int)candidats.size(), (int)candidats.size()); //Tirage au sort parmis les X meilleurs // A MODIFIER
+        int i_index_choisi = rand() % i_limite;
+        int i_Hotel_Choisi = candidats[i_index_choisi].second;
+
+        chaine.push_back(i_Hotel_Choisi);
+        i_Hotel_Courant = i_Hotel_Choisi;
+    }
+    return chaine;
+}
+
+
+// CONSTRUCTION DU PARCOURS DES POI A PARTIR DE LA SUITE D'HOTELS
+Solution* construireAvecChaine(Instance* instance, const vector<int>& chaineHotels) {
+    Solution* nouvelle_solution = new Solution();
+    int i_Nb_Jour = instance->get_Nombre_Jour();
+    int i_Nb_POI = instance->get_Nombre_POI();
+
+    nouvelle_solution->v_Id_Hotel_Intermedaire = chaineHotels;
+    vector<bool> Deja_Visite(i_Nb_POI, false);
+
+    for (int j = 0; j < i_Nb_Jour; j++) {
+        nouvelle_solution->v_Date_Depart.push_back(0.0);
+        vector<int> seq_jour;
+        float f_Heure_Passee = 0.0;
+        float f_Budget = instance->get_POI_Duree_Max_Voyage(j);
+
+        int i_Hotel_Dep;
+        if (j == 0) {
+            i_Hotel_Dep = instance->get_Id_Hotel_depart();
+        }
+        else {
+            i_Hotel_Dep = chaineHotels[j - 1];
+        }
+
+        int i_Hotel_Arr;
+        if (j == i_Nb_Jour - 1) {
+            i_Hotel_Arr = instance->get_Id_Hotel_Arrivee();
+        }
+        else {
+            i_Hotel_Arr = chaineHotels[j];
+        }
+
+        while (true) {
+            int i_Meilleur_POI = -1;
+            float f_Meilleur_Cout_Temps = 10000.0;
+            int i_Meilleur_Score = -1;
+            float f_Meilleure_fermeture = 10000.0;
+            float f_Meilleure_Heure_Depart = 0.0;
+
+            for (int i = 0; i < i_Nb_POI; i++) {
+                if (Deja_Visite[i] == true) {
+                    continue;
+                }
+                
+                float f_Duree;
+                if (seq_jour.empty()) {
+                    f_Duree = instance->get_distance_Hotel_POI(i_Hotel_Dep, i);
+                }
+                else {
+                    f_Duree = instance->get_distance_POI_POI(seq_jour.back(), i);
+                }
+
+                float f_Heure_Arrivee = f_Heure_Passee + f_Duree;
+                if (f_Heure_Arrivee > instance->get_POI_Heure_fermeture(i)) {
+                    continue;
+                }
+
+                float f_Attente = 0.0;
+                if (instance->get_POI_Heure_ouverture(i) > f_Heure_Arrivee) {
+                    f_Attente = instance->get_POI_Heure_ouverture(i) - f_Heure_Arrivee;
+                }
+
+                float f_Heure_Depart = max(f_Heure_Arrivee, instance->get_POI_Heure_ouverture(i));
+
+                float f_Cout_Temps = f_Duree + f_Attente;
+
+                if (f_Heure_Passee + f_Cout_Temps + instance->get_distance_Hotel_POI(i_Hotel_Arr, i) > f_Budget) {
+                    continue;
+                }
+
+                bool b_Est_Meilleur = false;
+                if (f_Cout_Temps < f_Meilleur_Cout_Temps) {
+                    b_Est_Meilleur = true;
+                }
+                else if (f_Cout_Temps - f_Meilleur_Cout_Temps == 0.0) {
+                    if (instance->get_POI_Score(i) > i_Meilleur_Score) {
+                        b_Est_Meilleur = true;
+                    }
+                    else if (instance->get_POI_Score(i) == i_Meilleur_Score) {
+                        if (instance->get_POI_Heure_fermeture(i) < f_Meilleure_fermeture) {
+                            b_Est_Meilleur = true;
+                        }
+                    }
+                }
+
+                if (b_Est_Meilleur == true) {
+                    i_Meilleur_POI = i;
+                    f_Meilleur_Cout_Temps = f_Cout_Temps;
+                    i_Meilleur_Score = instance->get_POI_Score(i);
+                    f_Meilleure_fermeture = instance->get_POI_Heure_fermeture(i);
+                    f_Meilleure_Heure_Depart = f_Heure_Depart;
+                }
+            }
+            
+            if (i_Meilleur_POI == -1) {
+                break;
+            }
+
+            seq_jour.push_back(i_Meilleur_POI);
+            Deja_Visite[i_Meilleur_POI] = true;
+            f_Heure_Passee = f_Meilleure_Heure_Depart;
+            nouvelle_solution->i_valeur_fonction_objectif += instance->get_POI_Score(i_Meilleur_POI);
+        }
+        nouvelle_solution->v_v_Sequence_Id_Par_Jour.push_back(seq_jour);
+    
+    }
+    return nouvelle_solution;
+}
+
+
+
 int Resolution(Instance* instance)
 {
     int i_val_Retour_Fct_obj = 0;
@@ -278,7 +426,6 @@ int Resolution(Instance* instance)
                 break;
             }
 
-         
             seq_jour.push_back(i_Meilleur_POI);  
             uneSolution->i_valeur_fonction_objectif += instance->get_POI_Score(i_Meilleur_POI);
         }
@@ -291,9 +438,44 @@ int Resolution(Instance* instance)
         uneSolution->v_v_Sequence_Id_Par_Jour.push_back(seq_jour);
     }
 
-    uneSolution->Verification_Solution(instance);
+    // MULTI-START ICI
+    Solution* meilleureSolution = uneSolution; 
 
-    i_val_Retour_Fct_obj = uneSolution->i_valeur_fonction_objectif;
-    delete uneSolution;
+    if (i_Nb_Jour > 1 && instance->get_Nombre_Hotel() > 2) {
+        srand(42);
+        int K = 5000; //A MODIFIER
+
+        for (int k = 0; k < K; k++) {
+            vector<int> chaine = genererChaineHotelsAleatoire(instance, dormable);
+            Solution* candidate = construireAvecChaine(instance, chaine);
+
+     
+            if (candidate->i_valeur_fonction_objectif > meilleureSolution->i_valeur_fonction_objectif) {
+                delete meilleureSolution;
+                meilleureSolution = candidate;
+            }
+            else {
+                delete candidate;
+            }
+        }
+    }
+
+    //uneSolution->Verification_Solution(instance);
+    meilleureSolution->Verification_Solution(instance);
+
+    /*
+    //AFFICHAGE DES HOTELS :
+    cout << "Hotels ou on a dormi : ";
+    for (int h : meilleureSolution->v_Id_Hotel_Intermedaire) {
+        cout << h << " ";
+    }
+    cout << endl;
+    //FIN
+    */
+
+    //i_val_Retour_Fct_obj = uneSolution->i_valeur_fonction_objectif;
+    //delete uneSolution;
+    i_val_Retour_Fct_obj = meilleureSolution->i_valeur_fonction_objectif;
+    delete meilleureSolution;    
     return i_val_Retour_Fct_obj;
 }
