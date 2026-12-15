@@ -459,7 +459,7 @@ int Resolution(Instance* instance)
             }
         }
     }
-
+    
     //uneSolution->Verification_Solution(instance);
     meilleureSolution->Verification_Solution(instance);
 
