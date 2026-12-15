@@ -20,6 +20,13 @@ int choisirHotelFinJournee(Instance* instance, int jour, int i_Hotel_Depart, con
 vector<int> genererChaineHotelsAleatoire(Instance* instance, const vector<vector<bool>>& dormable);
 Solution* construireAvecChaine(Instance* instance, const vector<int>& chaineHotels);
 
+int calculerScoreSolution(Instance* instance, const Solution& sol);
+int hotelFinJourneeEffectif(Instance* instance, const Solution& sol, int jour);
+bool jourValide(Instance* instance, const Solution& sol, int jour, const std::vector<int>& seq_jour, int id_hotel_fin);
+bool voisinRemove2Insert1(Instance* instance, Solution& sol);
+bool voisinRemove1Insert2(Instance* instance, Solution& sol);
+void rechercheLocale(Instance* instance, Solution& meilleureSol);
+
 
 int main(int argc, const char* argv[])
 {
@@ -110,7 +117,7 @@ vector<vector<bool>> calculerHotelsDormables(Instance* instance) {
             }
         }
     }
-    return dormable;
+    return dormable;    
 }
 
 
@@ -387,6 +394,280 @@ Solution* construireAvecChaine(Instance* instance, const vector<int>& chaineHote
 
 
 
+
+// Calcule la somme des scores d'une solution
+int calculerScoreSolution(Instance* instance, const Solution& solution) {
+    int total = 0;
+    for (const auto& seq_jour : solution.v_v_Sequence_Id_Par_Jour) {
+        for (int id_poi : seq_jour) {
+            total += instance->get_POI_Score(id_poi);
+        }
+    }
+    return total;
+}
+
+
+// Retourne l'hôtel de fin de journée effectif pour le jour j
+int hotelFinJourneeEffectif(Instance* instance, const Solution& solution, int jour) {
+    int nb_jours = instance->get_Nombre_Jour();
+    if (jour >= nb_jours - 1) {
+        return instance->get_Id_Hotel_Arrivee();
+    }
+    if (jour < (int)solution.v_Id_Hotel_Intermedaire.size()) {
+        return solution.v_Id_Hotel_Intermedaire[jour];
+    }
+    return instance->get_Id_Hotel_Arrivee();
+}
+
+
+// Vérifie fenêtres horaires + durée max jusqu'à l'hôtel de fin de journée sur un jour donné
+bool jourValide(Instance* instance, const Solution& solution, int jour, const vector<int>& seq_jour, int id_hotel_fin) {
+    if (id_hotel_fin < 0 || id_hotel_fin >= instance->get_Nombre_Hotel()) {
+        return false;
+    }
+
+    float date_depart = (jour < (int)solution.v_Date_Depart.size()) ? solution.v_Date_Depart[jour] : 0.0f;
+    float f_date = date_depart;
+    int id_hotel_debut = (jour == 0) ? instance->get_Id_Hotel_depart() : solution.v_Id_Hotel_Intermedaire[jour - 1];
+
+    if (id_hotel_debut < 0 || id_hotel_debut >= instance->get_Nombre_Hotel()) {
+        return false;
+    }
+
+    if (seq_jour.empty()) {
+        f_date += instance->get_distance_Hotel_Hotel(id_hotel_debut, id_hotel_fin);
+        return (f_date - date_depart) <= instance->get_POI_Duree_Max_Voyage(jour);
+    }
+
+    f_date += instance->get_distance_Hotel_POI(id_hotel_debut, seq_jour[0]);
+
+    for (size_t k = 0; k < seq_jour.size(); ++k) {
+        int poi = seq_jour[k];
+        if (f_date < instance->get_POI_Heure_ouverture(poi)) {
+            f_date = instance->get_POI_Heure_ouverture(poi);
+        }
+        else if (f_date > instance->get_POI_Heure_fermeture(poi)) {
+            return false;
+        }
+
+        if (k + 1 < seq_jour.size()) {
+            f_date += instance->get_distance_POI_POI(poi, seq_jour[k + 1]);
+        }
+    }
+
+    f_date += instance->get_distance_Hotel_POI(id_hotel_fin, seq_jour.back());
+    return (f_date - date_depart) <= instance->get_POI_Duree_Max_Voyage(jour);
+}
+
+
+// Pré-filtre rapide : vérifie si la somme des distances seules dépasse déjà la durée max du jour
+bool depasseDureeMin(Instance* instance, const Solution& sol, int jour, const std::vector<int>& seq_jour, int id_hotel_fin) {
+    if (id_hotel_fin < 0 || id_hotel_fin >= instance->get_Nombre_Hotel()) {
+        return true;
+    }
+
+    float date_depart = (jour < (int)sol.v_Date_Depart.size()) ? sol.v_Date_Depart[jour] : 0.0f;
+    int id_hotel_debut = (jour == 0) ? instance->get_Id_Hotel_depart() : sol.v_Id_Hotel_Intermedaire[jour - 1];
+    if (id_hotel_debut < 0 || id_hotel_debut >= instance->get_Nombre_Hotel()) {
+        return true;
+    }
+
+    float duree_min = 0.0f;
+    if (seq_jour.empty()) {
+        duree_min = instance->get_distance_Hotel_Hotel(id_hotel_debut, id_hotel_fin);
+    }
+    else {
+        duree_min += instance->get_distance_Hotel_POI(id_hotel_debut, seq_jour[0]);
+        for (size_t k = 0; k + 1 < seq_jour.size(); ++k) {
+            duree_min += instance->get_distance_POI_POI(seq_jour[k], seq_jour[k + 1]);
+        }
+        duree_min += instance->get_distance_Hotel_POI(id_hotel_fin, seq_jour.back());
+    }
+
+    return duree_min > instance->get_POI_Duree_Max_Voyage(jour);
+}
+
+
+// Voisinage remove 2 -> insert 1 en first improvement
+bool voisinRemove2Insert1(Instance* instance, Solution& sol) {
+    int nb_poi = instance->get_Nombre_POI();
+    vector<bool> visite(nb_poi, false);
+    for (const auto& seq_jour : sol.v_v_Sequence_Id_Par_Jour) {
+        for (int poi : seq_jour) {
+            if (poi >= 0 && poi < nb_poi) {
+                visite[poi] = true;
+            }
+        }
+    }
+    vector<int> non_visites;
+    for (int p = 0; p < nb_poi; ++p) {
+        if (!visite[p]) {
+            non_visites.push_back(p);
+        }
+    }
+    if (non_visites.empty()) {
+        return false;
+    }
+
+    int nb_jours = (int)sol.v_v_Sequence_Id_Par_Jour.size();
+    for (int j = 0; j < nb_jours; ++j) {
+        auto& seq = sol.v_v_Sequence_Id_Par_Jour[j];
+        if (seq.size() < 2) {
+            continue;
+        }
+        int hotel_fin = hotelFinJourneeEffectif(instance, sol, j);
+
+        for (size_t i1 = 0; i1 < seq.size(); ++i1) {
+            for (size_t i2 = i1 + 1; i2 < seq.size(); ++i2) {
+                int p1 = seq[i1];
+                int p2 = seq[i2];
+                int gain_requis = instance->get_POI_Score(p1) + instance->get_POI_Score(p2);
+
+                vector<int> seq_reduite = seq;
+                seq_reduite.erase(seq_reduite.begin() + i2);
+                seq_reduite.erase(seq_reduite.begin() + i1);
+
+                for (int p_in : non_visites) {
+                    int score_in = instance->get_POI_Score(p_in);
+                    if (score_in <= gain_requis) {
+                        continue;
+                    }
+
+                    for (size_t pos = 0; pos <= seq_reduite.size(); ++pos) {
+                        vector<int> seq_test = seq_reduite;
+                        seq_test.insert(seq_test.begin() + pos, p_in);
+
+                        if (depasseDureeMin(instance, sol, j, seq_test, hotel_fin)) {
+                            continue;
+                        }
+
+                        if (jourValide(instance, sol, j, seq_test, hotel_fin)) {
+                            seq = std::move(seq_test);
+                            sol.i_valeur_fonction_objectif += (score_in - gain_requis);
+                            return true; // First improvement
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
+
+
+
+
+// Voisinage remove 1 -> insert 2 en first improvement
+bool voisinRemove1Insert2(Instance* instance, Solution& sol) {
+    int nb_poi = instance->get_Nombre_POI();
+    vector<bool> visite(nb_poi, false);
+    for (const auto& seq_jour : sol.v_v_Sequence_Id_Par_Jour) {
+        for (int poi : seq_jour) {
+            if (poi >= 0 && poi < nb_poi) {
+                visite[poi] = true;
+            }
+        }
+    }
+    vector<int> non_visites;
+    for (int p = 0; p < nb_poi; ++p) {
+        if (!visite[p]) {
+            non_visites.push_back(p);
+        }
+    }
+    if (non_visites.size() < 2) {
+        return false;
+    }
+
+    int nb_jours = (int)sol.v_v_Sequence_Id_Par_Jour.size();
+    for (int j = 0; j < nb_jours; ++j) {
+        auto& seq = sol.v_v_Sequence_Id_Par_Jour[j];
+        if (seq.empty()) {
+            continue;
+        }
+        int hotel_fin = hotelFinJourneeEffectif(instance, sol, j);
+
+        for (size_t idx = 0; idx < seq.size(); ++idx) {
+            int p_out = seq[idx];
+            int score_out = instance->get_POI_Score(p_out);
+
+            vector<int> seq_reduite = seq;
+            seq_reduite.erase(seq_reduite.begin() + idx);
+
+            for (size_t a = 0; a < non_visites.size(); ++a) {
+                for (size_t b = a + 1; b < non_visites.size(); ++b) {
+                    int p1 = non_visites[a];
+                    int p2 = non_visites[b];
+                    int score_in = instance->get_POI_Score(p1) + instance->get_POI_Score(p2);
+                    if (score_in <= score_out) {
+                        continue;
+                    }
+
+                    // Ordre 1 : p1 puis p2
+                    for (size_t pos1 = 0; pos1 <= seq_reduite.size(); ++pos1) {
+                        vector<int> seq_tmp = seq_reduite;
+                        seq_tmp.insert(seq_tmp.begin() + pos1, p1);
+                        for (size_t pos2 = 0; pos2 <= seq_tmp.size(); ++pos2) {
+                            vector<int> seq_test = seq_tmp;
+                            seq_test.insert(seq_test.begin() + pos2, p2);
+
+                            if (depasseDureeMin(instance, sol, j, seq_test, hotel_fin)) {
+                                continue;
+                            }
+
+                            if (jourValide(instance, sol, j, seq_test, hotel_fin)) {
+                                seq = std::move(seq_test);
+                                sol.i_valeur_fonction_objectif += (score_in - score_out);
+                                return true; // First improvement
+                            }
+                        }
+                    }
+
+                    // Ordre 2 : p2 puis p1
+                    for (size_t pos1 = 0; pos1 <= seq_reduite.size(); ++pos1) {
+                        vector<int> seq_tmp = seq_reduite;
+                        seq_tmp.insert(seq_tmp.begin() + pos1, p2);
+                        for (size_t pos2 = 0; pos2 <= seq_tmp.size(); ++pos2) {
+                            vector<int> seq_test = seq_tmp;
+                            seq_test.insert(seq_test.begin() + pos2, p1);
+                            if (depasseDureeMin(instance, sol, j, seq_test, hotel_fin)) {
+                                continue;
+                            }
+
+                            if (jourValide(instance, sol, j, seq_test, hotel_fin)) {
+                                seq = std::move(seq_test);
+                                sol.i_valeur_fonction_objectif += (score_in - score_out);
+                                return true; // First improvement
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
+
+
+// Boucle de recherche locale (first improvement)
+void rechercheLocale(Instance* instance, Solution& sol) {
+    sol.i_valeur_fonction_objectif = calculerScoreSolution(instance, sol);
+    bool ameliore = true;
+    while (ameliore) {
+        ameliore = false;
+        if (voisinRemove2Insert1(instance, sol)) {
+            ameliore = true;
+            continue;
+        }
+        if (voisinRemove1Insert2(instance, sol)) {
+            ameliore = true;
+            continue;
+        }
+    }
+}
+
+
+
+
 int Resolution(Instance* instance)
 {
     int i_val_Retour_Fct_obj = 0;
@@ -443,7 +724,7 @@ int Resolution(Instance* instance)
 
     if (i_Nb_Jour > 1 && instance->get_Nombre_Hotel() > 2) {
         srand(42);
-        int K = 5000; //A MODIFIER
+        int K = 3000; //A MODIFIER
 
         for (int k = 0; k < K; k++) {
             vector<int> chaine = genererChaineHotelsAleatoire(instance, dormable);
@@ -472,10 +753,14 @@ int Resolution(Instance* instance)
     cout << endl;
     //FIN
     */
+    rechercheLocale(instance, *meilleureSolution);
 
+    if (meilleureSolution->Verification_Solution(instance)) {
+        i_val_Retour_Fct_obj = meilleureSolution->i_valeur_fonction_objectif;
+    }
+
+    delete meilleureSolution;
     //i_val_Retour_Fct_obj = uneSolution->i_valeur_fonction_objectif;
     //delete uneSolution;
-    i_val_Retour_Fct_obj = meilleureSolution->i_valeur_fonction_objectif;
-    delete meilleureSolution;    
     return i_val_Retour_Fct_obj;
 }
