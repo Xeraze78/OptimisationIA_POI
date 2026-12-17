@@ -25,6 +25,8 @@ int hotelFinJourneeEffectif(Instance* instance, const Solution& sol, int jour);
 bool jourValide(Instance* instance, const Solution& sol, int jour, const std::vector<int>& seq_jour, int id_hotel_fin);
 bool voisinRemove2Insert1(Instance* instance, Solution& sol);
 bool voisinRemove1Insert2(Instance* instance, Solution& sol);
+bool voisinInsert1(Instance* instance, Solution& sol);
+bool voisinRelocateInterJours(Instance* instance, Solution& sol);
 void rechercheLocale(Instance* instance, Solution& meilleureSol);
 
 
@@ -647,6 +649,140 @@ bool voisinRemove1Insert2(Instance* instance, Solution& sol) {
     return false;
 }
 
+// Insertion simple d'un POI non visité (first improvement)
+bool voisinInsert1(Instance* instance, Solution& sol) {
+    int nb_poi = instance->get_Nombre_POI();
+    vector<bool> visite(nb_poi, false);
+    for (const auto& seq_jour : sol.v_v_Sequence_Id_Par_Jour) {
+        for (int poi : seq_jour) {
+            if (poi >= 0 && poi < nb_poi) {
+                visite[poi] = true;
+            }
+        }
+    }
+
+    vector<int> non_visites;
+    for (int p = 0; p < nb_poi; ++p) {
+        if (!visite[p]) {
+            non_visites.push_back(p);
+        }
+    }
+    if (non_visites.empty()) {
+        return false;
+    }
+
+    int nb_jours = (int)sol.v_v_Sequence_Id_Par_Jour.size();
+    for (int p_in : non_visites) {
+        int gain = instance->get_POI_Score(p_in);
+        for (int j = 0; j < nb_jours; ++j) {
+            auto& seq = sol.v_v_Sequence_Id_Par_Jour[j];
+            int hotel_fin = hotelFinJourneeEffectif(instance, sol, j);
+
+            for (size_t pos = 0; pos <= seq.size(); ++pos) {
+                vector<int> seq_test = seq;
+                seq_test.insert(seq_test.begin() + pos, p_in);
+
+                if (depasseDureeMin(instance, sol, j, seq_test, hotel_fin)) {
+                    continue;
+                }
+
+                if (jourValide(instance, sol, j, seq_test, hotel_fin)) {
+                    seq = std::move(seq_test);
+                    sol.i_valeur_fonction_objectif += gain;
+                    return true; // First improvement
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// Déplace 1 POI du jour j1 vers le jour j2 si les deux jours restent valides
+// et que le score total augmente (soit directement, soit en insérant 1 POI non visité sur j1)
+bool voisinRelocateInterJours(Instance* instance, Solution& sol) {
+    int nb_poi = instance->get_Nombre_POI();
+    int nb_jours = (int)sol.v_v_Sequence_Id_Par_Jour.size();
+    if (nb_jours <= 1) {
+        return false;
+    }
+
+    vector<bool> visite(nb_poi, false);
+    for (const auto& seq_jour : sol.v_v_Sequence_Id_Par_Jour) {
+        for (int poi : seq_jour) {
+            if (poi >= 0 && poi < nb_poi) {
+                visite[poi] = true;
+            }
+        }
+    }
+
+    vector<int> non_visites;
+    for (int p = 0; p < nb_poi; ++p) {
+        if (!visite[p]) {
+            non_visites.push_back(p);
+        }
+    }
+
+    for (int j1 = 0; j1 < nb_jours; ++j1) {
+        auto& seq1 = sol.v_v_Sequence_Id_Par_Jour[j1];
+        if (seq1.empty()) {
+            continue;
+        }
+        int hotel_fin1 = hotelFinJourneeEffectif(instance, sol, j1);
+
+        for (size_t idx1 = 0; idx1 < seq1.size(); ++idx1) {
+            int poi_move = seq1[idx1];
+            vector<int> seq1_sans = seq1;
+            seq1_sans.erase(seq1_sans.begin() + idx1);
+
+            if (depasseDureeMin(instance, sol, j1, seq1_sans, hotel_fin1) ||
+                !jourValide(instance, sol, j1, seq1_sans, hotel_fin1)) {
+                continue;
+            }
+
+            for (int j2 = 0; j2 < nb_jours; ++j2) {
+                if (j2 == j1) {
+                    continue;
+                }
+                auto& seq2 = sol.v_v_Sequence_Id_Par_Jour[j2];
+                int hotel_fin2 = hotelFinJourneeEffectif(instance, sol, j2);
+
+                for (size_t pos2 = 0; pos2 <= seq2.size(); ++pos2) {
+                    vector<int> seq2_avec = seq2;
+                    seq2_avec.insert(seq2_avec.begin() + pos2, poi_move);
+
+                    if (depasseDureeMin(instance, sol, j2, seq2_avec, hotel_fin2) ||
+                        !jourValide(instance, sol, j2, seq2_avec, hotel_fin2)) {
+                        continue;
+                    }
+
+                    // Cas A : essayer d'insérer un POI non visité dans j1 libéré
+                    for (int p_in : non_visites) {
+                        int score_in = instance->get_POI_Score(p_in);
+                        if (score_in <= 0) {
+                            continue;
+                        }
+                        for (size_t pos1 = 0; pos1 <= seq1_sans.size(); ++pos1) {
+                            vector<int> seq1_test = seq1_sans;
+                            seq1_test.insert(seq1_test.begin() + pos1, p_in);
+
+                            if (depasseDureeMin(instance, sol, j1, seq1_test, hotel_fin1)) {
+                                continue;
+                            }
+                            if (jourValide(instance, sol, j1, seq1_test, hotel_fin1)) {
+                                seq1 = std::move(seq1_test);
+                                seq2 = std::move(seq2_avec);
+                                sol.i_valeur_fonction_objectif += score_in;
+                                return true; // First improvement
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
+
 
 // Boucle de recherche locale (first improvement)
 void rechercheLocale(Instance* instance, Solution& sol) {
@@ -654,11 +790,19 @@ void rechercheLocale(Instance* instance, Solution& sol) {
     bool ameliore = true;
     while (ameliore) {
         ameliore = false;
-        if (voisinRemove2Insert1(instance, sol)) {
+        if (voisinInsert1(instance, sol)) {
             ameliore = true;
             continue;
         }
+        if (voisinRelocateInterJours(instance, sol)) {
+            ameliore = true;
+            continue;
+        }   
         if (voisinRemove1Insert2(instance, sol)) {
+            ameliore = true;
+            continue;
+        }
+        if (voisinRemove2Insert1(instance, sol)) {
             ameliore = true;
             continue;
         }
